@@ -8,7 +8,7 @@ workflows:
         - 'actions/create-github-app-token@v3.2.0'
         - 'actions/setup-go@v5.5.0'
         - 'benc-uk/workflow-dispatch@v1.2.4'
-        - 'dawidd6/action-download-artifact@v2.28.0'
+        - 'dawidd6/action-download-artifact@v6'
         - 'docker/build-push-action@v7.1.0'
         - 'docker/login-action@v4.1.0'
         - 'docker/setup-buildx-action@v4.0.0'
@@ -26,7 +26,7 @@ workflows:
         - 'actions/setup-node@v3.9.1'
         - 'actions/upload-artifact@v4.6.2'
         - 'benc-uk/workflow-dispatch@v1.2.4'
-        - 'dawidd6/action-download-artifact@v2.28.0'
+        - 'dawidd6/action-download-artifact@v6'
         - 'docker/build-push-action@v5.4.0'
         - 'docker/build-push-action@v7.1.0'
         - 'docker/login-action@v3.4.0'
@@ -185,9 +185,9 @@ dependencies:
         commit: 'sha1-f32b3a3741e1053eb607407145bc9619351dc93b'
         owner_id: 8226205
         repo_id: 200299178
-    'dawidd6/action-download-artifact@v2.28.0':
-        ref: 'v2.28.0'
-        commit: 'sha1-268677152d06ba59fcec7a7f0b5d961b6ccd7e1e'
+    'dawidd6/action-download-artifact@v6':
+        ref: 'v6'
+        commit: 'sha1-bf251b5aa9c2f7eeb574a96ee720e24f801b7c11'
         owner_id: 9713907
         repo_id: 239218448
     'docker/build-push-action@v5.4.0':

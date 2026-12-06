@@ -59,14 +59,14 @@ workflows:
     '.github/workflows/ci_server.yml':
         - 'actions/checkout@v6.0.2'
         - 'actions/setup-go@v5.5.0'
-        - 'codecov/codecov-action@v2.1.0'
+        - 'codecov/codecov-action@v7.1.1'
         - 'golangci/golangci-lint-action@v9.2.0'
         - 'step-security/harden-runner@v2.16.1'
     '.github/workflows/ci_web.yml':
         - 'actions/cache@v3.4.3'
         - 'actions/checkout@v6.0.2'
         - 'actions/setup-node@v3.9.1'
-        - 'codecov/codecov-action@v2.1.0'
+        - 'codecov/codecov-action@v7.1.1'
         - 'step-security/harden-runner@v2.16.1'
     '.github/workflows/deploiy_aws.yml':
         - 'aws-actions/amazon-ecr-login@v1.7.0'
@@ -135,6 +135,11 @@ dependencies:
         commit: 'sha1-d3f86a106a0bac45b974a628896c90dbdf5c8093'
         owner_id: 44036562
         repo_id: 192626254
+    'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd':
+        ref: 'v8.0.0'
+        commit: 'sha1-ed597411d8f924073f98dfc5c65a23a2325f34cd'
+        owner_id: 44036562
+        repo_id: 205262760
     'actions/labeler@v4.3.0':
         ref: 'v4.3.0'
         commit: 'sha1-ac9175f8a1f3625fd0d4fb234536d26811351594'
@@ -180,11 +185,13 @@ dependencies:
         commit: 'sha1-e2e5e9a103e331dad343f381a29e654aea3cf8fc'
         owner_id: 14982936
         repo_id: 278745987
-    'codecov/codecov-action@v2.1.0':
-        ref: 'v2.1.0'
-        commit: 'sha1-f32b3a3741e1053eb607407145bc9619351dc93b'
+    'codecov/codecov-action@v7.1.1':
+        ref: 'v7.1.1'
+        commit: 'sha1-303a32d7a59b442fa8d48b6a1cc6825c09c847a5'
         owner_id: 8226205
         repo_id: 200299178
+        uses:
+            - 'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd'
     'dawidd6/action-download-artifact@v2.28.0':
         ref: 'v2.28.0'
         commit: 'sha1-268677152d06ba59fcec7a7f0b5d961b6ccd7e1e'

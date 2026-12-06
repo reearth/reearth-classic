@@ -89,7 +89,7 @@ workflows:
         - 'step-security/harden-runner@v2.16.1'
     '.github/workflows/pr_title.yml':
         - 'actions/labeler@v4.3.0'
-        - 'amannn/action-semantic-pull-request@v5.5.3'
+        - 'amannn/action-semantic-pull-request@v6.1.4'
         - 'step-security/harden-runner@v2.16.1'
     '.github/workflows/release.yml':
         - 'actions/checkout@v6.0.2'
@@ -155,9 +155,9 @@ dependencies:
         commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
         owner_id: 44036562
         repo_id: 192625955
-    'amannn/action-semantic-pull-request@v5.5.3':
-        ref: 'v5.5.3'
-        commit: 'sha1-0723387faaf9b38adef4775cd42cfd5155ed6017'
+    'amannn/action-semantic-pull-request@v6.1.4':
+        ref: 'v6.1.4'
+        commit: 'sha1-66e72920af32222769c386d81f89656ebcb6d6d5'
         owner_id: 4038316
         repo_id: 220418983
     'at-wat/go-sum-fix-action@v0.9.1':

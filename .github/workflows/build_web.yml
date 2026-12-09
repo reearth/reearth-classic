@@ -35,7 +35,7 @@ jobs:
         with:
           egress-policy: audit
       - uses: actions/checkout@v6.0.2
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: web/.nvmrc
       - name: Enable Corepack

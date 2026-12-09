@@ -23,7 +23,7 @@ workflows:
         - 'actions/checkout@v6.0.2'
         - 'actions/create-github-app-token@v3.2.0'
         - 'actions/download-artifact@v4.3.0'
-        - 'actions/setup-node@v3.9.1'
+        - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v4.6.2'
         - 'benc-uk/workflow-dispatch@v1.2.4'
         - 'dawidd6/action-download-artifact@v2.28.0'
@@ -65,7 +65,7 @@ workflows:
     '.github/workflows/ci_web.yml':
         - 'actions/cache@v3.4.3'
         - 'actions/checkout@v6.0.2'
-        - 'actions/setup-node@v3.9.1'
+        - 'actions/setup-node@v7.2.0'
         - 'codecov/codecov-action@v2.1.0'
         - 'step-security/harden-runner@v2.16.1'
     '.github/workflows/deploiy_aws.yml':
@@ -83,7 +83,7 @@ workflows:
     '.github/workflows/e2e.yml':
         - 'actions/cache@v3.4.3'
         - 'actions/checkout@v6.0.2'
-        - 'actions/setup-node@v3.9.1'
+        - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v4.6.2'
         - 'gamesight/slack-workflow-status@v2.0.0'
         - 'step-security/harden-runner@v2.16.1'
@@ -145,9 +145,9 @@ dependencies:
         commit: 'sha1-d35c59abb061a4a6fb18e82ac0862c26744d6ab5'
         owner_id: 44036562
         repo_id: 192624594
-    'actions/setup-node@v3.9.1':
-        ref: 'v3.9.1'
-        commit: 'sha1-3235b876344d2a9aa001b8d1453c930bba69e610'
+    'actions/setup-node@v7.2.0':
+        ref: 'v7.2.0'
+        commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
     'actions/upload-artifact@v4.6.2':

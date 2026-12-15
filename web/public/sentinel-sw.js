@@ -1,704 +1,738 @@
-const I = (t, e) => e.some((n) => t instanceof n);
-let x, M;
-function F() {
-  return x || (x = [
-    IDBDatabase,
-    IDBObjectStore,
-    IDBIndex,
-    IDBCursor,
-    IDBTransaction
-  ]);
+//#region \0rolldown/runtime.js
+var e = Object.defineProperty, t = (t, n) => {
+	let r = {};
+	for (var i in t) e(r, i, {
+		get: t[i],
+		enumerable: !0
+	});
+	return n || e(r, Symbol.toStringTag, { value: "Module" }), r;
+}, n = (e, t) => t.some((t) => e instanceof t), r, i;
+function a() {
+	return r ||= [
+		IDBDatabase,
+		IDBObjectStore,
+		IDBIndex,
+		IDBCursor,
+		IDBTransaction
+	];
 }
-function j() {
-  return M || (M = [
-    IDBCursor.prototype.advance,
-    IDBCursor.prototype.continue,
-    IDBCursor.prototype.continuePrimaryKey
-  ]);
+function o() {
+	return i ||= [
+		IDBCursor.prototype.advance,
+		IDBCursor.prototype.continue,
+		IDBCursor.prototype.continuePrimaryKey
+	];
 }
-const E = /* @__PURE__ */ new WeakMap(), T = /* @__PURE__ */ new WeakMap(), w = /* @__PURE__ */ new WeakMap();
-function _(t) {
-  const e = new Promise((n, r) => {
-    const o = () => {
-      t.removeEventListener("success", s), t.removeEventListener("error", a);
-    }, s = () => {
-      n(f(t.result)), o();
-    }, a = () => {
-      r(t.error), o();
-    };
-    t.addEventListener("success", s), t.addEventListener("error", a);
-  });
-  return w.set(e, t), e;
+var s = /* @__PURE__ */ new WeakMap(), c = /* @__PURE__ */ new WeakMap(), l = /* @__PURE__ */ new WeakMap();
+function u(e) {
+	let t = new Promise((t, n) => {
+		let r = () => {
+			e.removeEventListener("success", i), e.removeEventListener("error", a);
+		}, i = () => {
+			t(m(e.result)), r();
+		}, a = () => {
+			n(e.error), r();
+		};
+		e.addEventListener("success", i), e.addEventListener("error", a);
+	});
+	return l.set(t, e), t;
 }
-function $(t) {
-  if (E.has(t))
-    return;
-  const e = new Promise((n, r) => {
-    const o = () => {
-      t.removeEventListener("complete", s), t.removeEventListener("error", a), t.removeEventListener("abort", a);
-    }, s = () => {
-      n(), o();
-    }, a = () => {
-      r(t.error || new DOMException("AbortError", "AbortError")), o();
-    };
-    t.addEventListener("complete", s), t.addEventListener("error", a), t.addEventListener("abort", a);
-  });
-  E.set(t, e);
+function ee(e) {
+	if (s.has(e)) return;
+	let t = new Promise((t, n) => {
+		let r = () => {
+			e.removeEventListener("complete", i), e.removeEventListener("error", a), e.removeEventListener("abort", a);
+		}, i = () => {
+			t(), r();
+		}, a = () => {
+			n(e.error || new DOMException("AbortError", "AbortError")), r();
+		};
+		e.addEventListener("complete", i), e.addEventListener("error", a), e.addEventListener("abort", a);
+	});
+	s.set(e, t);
 }
-let b = {
-  get(t, e, n) {
-    if (t instanceof IDBTransaction) {
-      if (e === "done")
-        return E.get(t);
-      if (e === "store")
-        return n.objectStoreNames[1] ? void 0 : n.objectStore(n.objectStoreNames[0]);
-    }
-    return f(t[e]);
-  },
-  set(t, e, n) {
-    return t[e] = n, !0;
-  },
-  has(t, e) {
-    return t instanceof IDBTransaction && (e === "done" || e === "store") ? !0 : e in t;
-  }
+var d = {
+	get(e, t, n) {
+		if (e instanceof IDBTransaction) {
+			if (t === "done") return s.get(e);
+			if (t === "store") return n.objectStoreNames[1] ? void 0 : n.objectStore(n.objectStoreNames[0]);
+		}
+		return m(e[t]);
+	},
+	set(e, t, n) {
+		return e[t] = n, !0;
+	},
+	has(e, t) {
+		return e instanceof IDBTransaction && (t === "done" || t === "store") || t in e;
+	}
 };
-function B(t) {
-  b = t(b);
+function f(e) {
+	d = e(d);
 }
-function K(t) {
-  return j().includes(t) ? function(...e) {
-    return t.apply(D(this), e), f(this.request);
-  } : function(...e) {
-    return f(t.apply(D(this), e));
-  };
+function p(e) {
+	return o().includes(e) ? function(...t) {
+		return e.apply(h(this), t), m(this.request);
+	} : function(...t) {
+		return m(e.apply(h(this), t));
+	};
 }
-function q(t) {
-  return typeof t == "function" ? K(t) : (t instanceof IDBTransaction && $(t), I(t, F()) ? new Proxy(t, b) : t);
+function te(e) {
+	return typeof e == "function" ? p(e) : (e instanceof IDBTransaction && ee(e), n(e, a()) ? new Proxy(e, d) : e);
 }
-function f(t) {
-  if (t instanceof IDBRequest)
-    return _(t);
-  if (T.has(t))
-    return T.get(t);
-  const e = q(t);
-  return e !== t && (T.set(t, e), w.set(e, t)), e;
+function m(e) {
+	if (e instanceof IDBRequest) return u(e);
+	if (c.has(e)) return c.get(e);
+	let t = te(e);
+	return t !== e && (c.set(e, t), l.set(t, e)), t;
 }
-const D = (t) => w.get(t);
-function G(t, e, { blocked: n, upgrade: r, blocking: o, terminated: s } = {}) {
-  const a = indexedDB.open(t, e), i = f(a);
-  return r && a.addEventListener("upgradeneeded", (l) => {
-    r(f(a.result), l.oldVersion, l.newVersion, f(a.transaction), l);
-  }), n && a.addEventListener("blocked", (l) => n(
-    // Casting due to https://github.com/microsoft/TypeScript-DOM-lib-generator/pull/1405
-    l.oldVersion,
-    l.newVersion,
-    l
-  )), i.then((l) => {
-    s && l.addEventListener("close", () => s()), o && l.addEventListener("versionchange", (u) => o(u.oldVersion, u.newVersion, u));
-  }).catch(() => {
-  }), i;
+var h = (e) => l.get(e);
+function g(e, t, { blocked: n, upgrade: r, blocking: i, terminated: a } = {}) {
+	let o = indexedDB.open(e, t), s = m(o);
+	return r && o.addEventListener("upgradeneeded", (e) => {
+		r(m(o.result), e.oldVersion, e.newVersion, m(o.transaction), e);
+	}), n && o.addEventListener("blocked", (e) => n(e.oldVersion, e.newVersion, e)), s.then((e) => {
+		a && e.addEventListener("close", () => a()), i && e.addEventListener("versionchange", (e) => i(e.oldVersion, e.newVersion, e));
+	}).catch(() => {}), s;
 }
-const V = ["get", "getKey", "getAll", "getAllKeys", "count"], z = ["put", "add", "delete", "clear"], R = /* @__PURE__ */ new Map();
-function P(t, e) {
-  if (!(t instanceof IDBDatabase && !(e in t) && typeof e == "string"))
-    return;
-  if (R.get(e))
-    return R.get(e);
-  const n = e.replace(/FromIndex$/, ""), r = e !== n, o = z.includes(n);
-  if (
-    // Bail if the target doesn't exist on the target. Eg, getAll isn't in Edge.
-    !(n in (r ? IDBIndex : IDBObjectStore).prototype) || !(o || V.includes(n))
-  )
-    return;
-  const s = async function(a, ...i) {
-    const l = this.transaction(a, o ? "readwrite" : "readonly");
-    let u = l.store;
-    return r && (u = u.index(i.shift())), (await Promise.all([
-      u[n](...i),
-      o && l.done
-    ]))[0];
-  };
-  return R.set(e, s), s;
+var ne = [
+	"get",
+	"getKey",
+	"getAll",
+	"getAllKeys",
+	"count"
+], re = [
+	"put",
+	"add",
+	"delete",
+	"clear"
+], _ = /* @__PURE__ */ new Map();
+function v(e, t) {
+	if (!(e instanceof IDBDatabase && !(t in e) && typeof t == "string")) return;
+	if (_.get(t)) return _.get(t);
+	let n = t.replace(/FromIndex$/, ""), r = t !== n, i = re.includes(n);
+	if (!(n in (r ? IDBIndex : IDBObjectStore).prototype) || !(i || ne.includes(n))) return;
+	let a = async function(e, ...t) {
+		let a = this.transaction(e, i ? "readwrite" : "readonly"), o = a.store;
+		return r && (o = o.index(t.shift())), (await Promise.all([o[n](...t), i && a.done]))[0];
+	};
+	return _.set(t, a), a;
 }
-B((t) => ({
-  ...t,
-  get: (e, n, r) => P(e, n) || t.get(e, n, r),
-  has: (e, n) => !!P(e, n) || t.has(e, n)
+f((e) => ({
+	...e,
+	get: (t, n, r) => v(t, n) || e.get(t, n, r),
+	has: (t, n) => !!v(t, n) || e.has(t, n)
 }));
-const H = ["continue", "continuePrimaryKey", "advance"], N = {}, S = /* @__PURE__ */ new WeakMap(), L = /* @__PURE__ */ new WeakMap(), Q = {
-  get(t, e) {
-    if (!H.includes(e))
-      return t[e];
-    let n = N[e];
-    return n || (n = N[e] = function(...r) {
-      S.set(this, L.get(this)[e](...r));
-    }), n;
-  }
-};
-async function* J(...t) {
-  let e = this;
-  if (e instanceof IDBCursor || (e = await e.openCursor(...t)), !e)
-    return;
-  e = e;
-  const n = new Proxy(e, Q);
-  for (L.set(n, e), w.set(n, D(e)); e; )
-    yield n, e = await (S.get(n) || e.continue()), S.delete(n);
+var y = [
+	"continue",
+	"continuePrimaryKey",
+	"advance"
+], b = {}, x = /* @__PURE__ */ new WeakMap(), S = /* @__PURE__ */ new WeakMap(), C = { get(e, t) {
+	if (!y.includes(t)) return e[t];
+	let n = b[t];
+	return n ||= b[t] = function(...e) {
+		x.set(this, S.get(this)[t](...e));
+	}, n;
+} };
+async function* ie(...e) {
+	let t = this;
+	if (t instanceof IDBCursor || (t = await t.openCursor(...e)), !t) return;
+	t = t;
+	let n = new Proxy(t, C);
+	for (S.set(n, t), l.set(n, h(t)); t;) yield n, t = await (x.get(n) || t.continue()), x.delete(n);
 }
-function v(t, e) {
-  return e === Symbol.asyncIterator && I(t, [IDBIndex, IDBObjectStore, IDBCursor]) || e === "iterate" && I(t, [IDBIndex, IDBObjectStore]);
+function w(e, t) {
+	return t === Symbol.asyncIterator && n(e, [
+		IDBIndex,
+		IDBObjectStore,
+		IDBCursor
+	]) || t === "iterate" && n(e, [IDBIndex, IDBObjectStore]);
 }
-B((t) => ({
-  ...t,
-  get(e, n, r) {
-    return v(e, n) ? J : t.get(e, n, r);
-  },
-  has(e, n) {
-    return v(e, n) || t.has(e, n);
-  }
+f((e) => ({
+	...e,
+	get(t, n, r) {
+		return w(t, n) ? ie : e.get(t, n, r);
+	},
+	has(t, n) {
+		return w(t, n) || e.has(t, n);
+	}
 }));
-let p = "asset-security";
-const h = {
-  // Domains that require authentication - MUST be configured by the application
-  protectedDomains: [],
-  // Asset patterns that need protection - MUST be configured by the application
-  // These are examples and should be customized for your use case
-  assetPatterns: {
-    customAssets: /\.(?:jpg|jpeg|png|gif|svg|pdf|geojson|gltf|glb|kml|czml)$/i,
-    mvtTiles: /\.mvt$/i,
-    rasterTiles: /\/tiles\/[^/]+\/\d+\/\d+\/\d+/,
-    generalAssets: /\.(jpg|jpeg|png|gif|svg|pdf|geojson|gltf|glb|kml|czml)$/i
-  },
-  // Token management configuration
-  token: {
-    memoryCacheTTL: 5 * 60 * 1e3,
-    // 5 minutes
-    indexedDBName: "",
-    // Will be set dynamically based on namespace
-    indexedDBStore: "tokens",
-    refreshThreshold: 60 * 1e3
-    // Refresh if less than 1 minute remaining
-  },
-  // API endpoints - proxyEndpoint MUST be configured by the application
-  api: {
-    tokenEndpoint: "/api/auth/token",
-    refreshEndpoint: "/api/auth/refresh",
-    proxyEndpoint: ""
-    // REQUIRED: Must be set via config
-  },
-  // Cache settings
-  cache: {
-    name: "",
-    // Will be set dynamically based on namespace
-    maxAge: 3600,
-    // 1 hour in seconds
-    strategies: {
-      images: "cache-first",
-      tiles: "network-first",
-      documents: "network-only"
-    }
-  }
-};
-let c = { ...h };
-function C(t) {
-  var e;
-  t.namespace && (p = t.namespace), c = {
-    ...h,
-    ...t,
-    token: {
-      ...h.token,
-      ...t.token,
-      indexedDBName: `${p}-auth`
-    },
-    cache: {
-      ...h.cache,
-      ...t.cache,
-      name: `${p}-v1`,
-      strategies: {
-        ...h.cache.strategies,
-        ...(e = t.cache) == null ? void 0 : e.strategies
-      }
-    },
-    protectedDomains: t.protectedDomains || h.protectedDomains,
-    assetPatterns: {
-      ...h.assetPatterns,
-      ...t.assetPatterns
-    },
-    extractAssetId: t.extractAssetId
-  }, c.protectedDomains.length === 0 && console.warn("[ServiceWorker] Warning: No protected domains configured. Authentication will not be applied."), c.api.proxyEndpoint || console.warn("[ServiceWorker] Warning: No proxy endpoint configured. Signed URL functionality will not work."), console.log(`[ServiceWorker] Configuration updated with namespace: ${p}`, c);
+//#endregion
+//#region src/config.ts
+var ae = /* @__PURE__ */ t({
+	CONFIG: () => E,
+	configure: () => D,
+	debugError: () => j,
+	debugLog: () => k,
+	debugWarn: () => A,
+	extractAssetUUID: () => L,
+	getAssetType: () => I,
+	getCacheKey: () => z,
+	getCacheName: () => M,
+	getCacheStrategy: () => R,
+	getIndexedDBName: () => P,
+	isDebugEnabled: () => O,
+	isProtectedDomain: () => F,
+	isStaleCacheName: () => N
+}), T = {
+	namespace: "asset-security",
+	protectedDomains: [],
+	assetPatterns: {
+		customAssets: /\.(?:jpg|jpeg|png|gif|svg|pdf|geojson|gltf|glb|kml|czml)$/i,
+		mvtTiles: /\.mvt$/i,
+		rasterTiles: /\/tiles\/[^/]+\/\d+\/\d+\/\d+/,
+		generalAssets: /\.(jpg|jpeg|png|gif|svg|pdf|geojson|gltf|glb|kml|czml)$/i
+	},
+	token: {
+		indexedDBStore: "tokens",
+		refreshThreshold: 60 * 1e3
+	},
+	api: {
+		tokenEndpoint: "/api/auth/token",
+		refreshEndpoint: "/api/auth/refresh",
+		proxyEndpoint: ""
+	},
+	cache: {
+		maxAge: 3600,
+		strategies: {
+			images: "cache-first",
+			tiles: "network-first",
+			documents: "network-only"
+		}
+	},
+	debug: !1
+}, E = T;
+function D(e) {
+	E = e ? {
+		...T,
+		namespace: e.namespace,
+		protectedDomains: [...e.protectedDomains],
+		assetPatterns: {
+			...T.assetPatterns,
+			...e.assetPatterns
+		},
+		token: {
+			...T.token,
+			...e.token
+		},
+		api: {
+			...T.api,
+			proxyEndpoint: e.proxyEndpoint
+		},
+		cache: {
+			...T.cache,
+			strategies: {
+				...T.cache.strategies,
+				...e.cacheStrategies
+			}
+		},
+		debug: e.debug
+	} : T, E.protectedDomains.length === 0 && A("[ServiceWorker] Warning: No protected domains configured. Authentication will not be applied."), E.api.proxyEndpoint || A("[ServiceWorker] Warning: No proxy endpoint configured. Signed URL functionality will not work."), k(`[ServiceWorker] Configured with namespace: ${E.namespace}`, E);
 }
-function g() {
-  return c.cache.name || `${p}-v1`;
+function O() {
+	return !!E.debug;
 }
-function W() {
-  return c.token.indexedDBName || `${p}-auth`;
+function k(...e) {
+	O() && console.log(...e);
 }
-C({});
-function U(t) {
-  const e = typeof t == "string" ? new URL(t) : t;
-  return c.protectedDomains.some((n) => n.includes(":") ? e.host === n : e.hostname === n || e.hostname.includes(n));
+function A(...e) {
+	O() && console.warn(...e);
 }
-function y(t) {
-  var r;
-  const n = (typeof t == "string" ? new URL(t) : t).pathname;
-  if (c.assetPatterns.mvtTiles.test(n) || c.assetPatterns.rasterTiles.test(n))
-    return "tile";
-  if (c.assetPatterns.customAssets.test(n))
-    return "asset";
-  if (c.assetPatterns.generalAssets.test(n)) {
-    const o = (r = n.split(".").pop()) == null ? void 0 : r.toLowerCase();
-    return o && ["jpg", "jpeg", "png", "gif", "svg"].includes(o) ? "image" : "document";
-  }
-  return "unknown";
+function j(...e) {
+	O() && console.error(...e);
 }
-function A(t) {
-  const e = typeof t == "string" ? new URL(t) : t;
-  if (c.extractAssetId)
-    return c.extractAssetId(e);
-  const n = e.pathname, r = n.match(/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})/);
-  if (r)
-    return r[1];
-  const o = n.match(/\/([0-9a-fA-F-]{20,})\//);
-  return o ? o[1] : null;
+function M() {
+	return `${E.namespace}-v1`;
 }
-function O(t) {
-  switch (t) {
-    case "image":
-      return c.cache.strategies.images;
-    case "tile":
-      return c.cache.strategies.tiles;
-    case "document":
-      return c.cache.strategies.documents;
-    default:
-      return "network-first";
-  }
+function N(e) {
+	let t = `${E.namespace}-v`;
+	return e !== M() && e.startsWith(t) && /^\d+$/.test(e.slice(t.length));
 }
-function k(t) {
-  const e = new URL(t.url), n = e.origin + e.pathname;
-  return new Request(n, {
-    method: t.method,
-    headers: {
-      Accept: t.headers.get("Accept") || "*/*",
-      "Content-Type": t.headers.get("Content-Type") || ""
-    }
-  });
+function P() {
+	return `${E.namespace}-auth`;
 }
-const X = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
-  __proto__: null,
-  get CONFIG() {
-    return c;
-  },
-  extractAssetUUID: A,
-  getAssetType: y,
-  getCacheKey: k,
-  getCacheName: g,
-  getCacheStrategy: O,
-  getIndexedDBName: W,
-  isProtectedDomain: U,
-  updateConfig: C
-}, Symbol.toStringTag, { value: "Module" }));
-class Y {
-  constructor() {
-    this.memoryCache = null, this.db = null, this.dbPromise = null;
-  }
-  /**
-   * Initialize IndexedDB connection
-   */
-  async initDB() {
-    this.dbPromise || (this.dbPromise = G(W(), 1, {
-      upgrade(e) {
-        e.objectStoreNames.contains("tokens") || e.createObjectStore("tokens");
-      }
-    }), this.db = await this.dbPromise);
-  }
-  /**
-   * Get token following the hierarchy: Memory -> IndexedDB -> Fresh request
-   */
-  async getToken() {
-    if (console.log("[TokenManager] Getting token..."), this.memoryCache && !this.isTokenExpired(this.memoryCache))
-      return console.log("[TokenManager] Token found in memory cache"), this.memoryCache.token;
-    try {
-      await this.initDB();
-      const e = await this.db.get("tokens", "current");
-      if (e && !this.isTokenExpired(e))
-        return console.log("[TokenManager] Token found in IndexedDB"), this.memoryCache = e, e.token;
-      if (e && this.shouldRefresh(e))
-        return console.log("[TokenManager] Token needs refresh"), await this.refreshToken();
-    } catch (e) {
-      console.error("[TokenManager] Error accessing IndexedDB:", e);
-    }
-    return console.log("[TokenManager] Requesting fresh token from main thread"), await this.requestFreshToken();
-  }
-  /**
-   * Store token in both memory and IndexedDB
-   */
-  async setToken(e) {
-    const n = {
-      token: e.access_token,
-      expiry: e.expires_at,
-      refreshToken: e.refresh_token
-    };
-    this.memoryCache = n;
-    try {
-      await this.initDB(), await this.db.put("tokens", n, "current"), console.log("[TokenManager] Token stored successfully");
-    } catch (r) {
-      console.error("[TokenManager] Error storing token:", r);
-    }
-  }
-  /**
-   * Refresh token using refresh token
-   */
-  async refreshToken() {
-    var e;
-    console.log("[TokenManager] Refreshing token...");
-    try {
-      const n = this.memoryCache || await ((e = this.db) == null ? void 0 : e.get("tokens", "current"));
-      if (!(n != null && n.refreshToken))
-        return console.log("[TokenManager] No refresh token available"), await this.requestFreshToken();
-      const r = await self.clients.matchAll();
-      return r.length === 0 ? (console.log("[TokenManager] No clients available for token refresh"), null) : new Promise((o) => {
-        const s = new MessageChannel();
-        s.port1.onmessage = async (a) => {
-          a.data.type === "TOKEN_REFRESHED" && a.data.token ? (await this.setToken(a.data.token), o(a.data.token.access_token)) : o(null);
-        }, r[0].postMessage(
-          {
-            type: "REFRESH_TOKEN",
-            refreshToken: n.refreshToken
-          },
-          [s.port2]
-        ), setTimeout(() => o(null), 5e3);
-      });
-    } catch (n) {
-      return console.error("[TokenManager] Error refreshing token:", n), null;
-    }
-  }
-  /**
-   * Clear all stored tokens
-   */
-  async clearToken() {
-    this.memoryCache = null;
-    try {
-      await this.initDB(), await this.db.delete("tokens", "current"), console.log("[TokenManager] Tokens cleared");
-    } catch (e) {
-      console.error("[TokenManager] Error clearing tokens:", e);
-    }
-  }
-  /**
-   * Check if token is expired
-   */
-  isTokenExpired(e) {
-    return e ? Date.now() >= e.expiry : !0;
-  }
-  /**
-   * Check if token should be refreshed (approaching expiry)
-   */
-  shouldRefresh(e) {
-    const n = Date.now();
-    return e.expiry - n <= c.token.refreshThreshold;
-  }
-  /**
-   * Request fresh token from main thread
-   */
-  async requestFreshToken() {
-    try {
-      const e = await self.clients.matchAll();
-      return e.length === 0 ? (console.log("[TokenManager] No clients available"), null) : new Promise((n) => {
-        const r = new MessageChannel();
-        r.port1.onmessage = async (o) => {
-          o.data.type === "TOKEN_PROVIDED" && o.data.token ? (await this.setToken(o.data.token), n(o.data.token.access_token)) : n(null);
-        }, e[0].postMessage(
-          { type: "REQUEST_TOKEN" },
-          [r.port2]
-        ), setTimeout(() => {
-          console.log("[TokenManager] Token request timeout"), n(null);
-        }, 5e3);
-      });
-    } catch (e) {
-      return console.error("[TokenManager] Error requesting fresh token:", e), null;
-    }
-  }
+function F(e) {
+	let t = typeof e == "string" ? new URL(e) : e;
+	return E.protectedDomains.some((e) => e.includes(":") ? t.host === e : t.hostname === e || t.hostname.endsWith(`.${e}`));
 }
-const d = new Y();
-class Z {
-  /**
-   * Determine if a request should be intercepted
-   */
-  shouldIntercept(e) {
-    const n = new URL(e.url);
-    return !U(n) || e.method !== "GET" ? !1 : y(n) !== "unknown";
-  }
-  /**
-   * Add authentication header to request
-   */
-  addAuthentication(e, n) {
-    const r = new Headers(e.headers);
-    return r.set("Authorization", `Bearer ${n}`), console.log("[RequestInterceptor] Adding Authorization header:", `Bearer ${n.substring(0, 20)}...`), new Request(e.url, {
-      method: e.method,
-      headers: r,
-      body: e.body,
-      mode: "cors",
-      // Force CORS mode to allow custom headers
-      credentials: "include",
-      // Important for CORS
-      cache: e.cache,
-      redirect: e.redirect,
-      referrer: e.referrer,
-      referrerPolicy: e.referrerPolicy,
-      integrity: e.integrity
-    });
-  }
-  /**
-   * Handle authentication errors (401/403)
-   */
-  async handleAuthError(e) {
-    console.log("[RequestInterceptor] Handling auth error, attempting token refresh...");
-    const n = await d.refreshToken();
-    if (!n)
-      return console.log("[RequestInterceptor] Token refresh failed"), new Response("Authentication failed", {
-        status: 401,
-        statusText: "Unauthorized",
-        headers: {
-          "Content-Type": "text/plain"
-        }
-      });
-    console.log("[RequestInterceptor] Retrying request with refreshed token");
-    const r = this.addAuthentication(e, n);
-    try {
-      const o = await fetch(r);
-      return o.status === 401 || o.status === 403 ? (await d.clearToken(), new Response("Authentication failed after refresh", {
-        status: 401,
-        statusText: "Unauthorized"
-      })) : o;
-    } catch (o) {
-      return console.error("[RequestInterceptor] Error retrying request:", o), new Response("Network error", {
-        status: 503,
-        statusText: "Service Unavailable"
-      });
-    }
-  }
-  /**
-   * Process intercepted request
-   */
-  async processRequest(e) {
-    const n = new URL(e.url), r = y(n), o = A(n);
-    console.log(`[RequestInterceptor] Processing ${r} request:`, {
-      url: n.pathname,
-      assetId: o,
-      assetType: r
-    });
-    const s = await d.getToken();
-    if (!s)
-      return console.log("[RequestInterceptor] No token available"), fetch(e);
-    const a = this.addAuthentication(e, s);
-    try {
-      const i = await fetch(a);
-      return i.status === 401 || i.status === 403 ? await this.handleAuthError(e) : (i.ok, i);
-    } catch (i) {
-      console.error("[RequestInterceptor] Network error:", i);
-      const u = await (await caches.open(g())).match(e);
-      if (u)
-        return console.log("[RequestInterceptor] Returning cached response"), u;
-      throw i;
-    }
-  }
-  /**
-   * Handle tile requests with special prefix-based authentication
-   */
-  async processTileRequest(e) {
-    const n = new URL(e.url), r = A(n);
-    if (!r)
-      return fetch(e);
-    console.log("[RequestInterceptor] Processing tile request:", {
-      url: n.pathname,
-      assetId: r
-    });
-    const o = await d.getToken();
-    if (!o)
-      return console.log("[RequestInterceptor] No token for tile request"), fetch(e);
-    const s = await this.getSignedUrl(r, o);
-    if (s != null && s.url) {
-      const a = new Request(s.url, {
-        method: e.method,
-        headers: e.headers,
-        mode: "cors",
-        credentials: "omit"
-        // Don't send credentials with signed URL
-      });
-      return fetch(a);
-    }
-    return this.processRequest(e);
-  }
-  /**
-   * Get signed URL from proxy service
-   * Note: This requires CONFIG.api.proxyEndpoint to be set
-   */
-  async getSignedUrl(e, n) {
-    try {
-      const { CONFIG: r } = await Promise.resolve().then(() => X), o = r.api.proxyEndpoint;
-      if (!o)
-        return console.error("[RequestInterceptor] Proxy endpoint not configured"), null;
-      const s = await fetch(`${o}/api/signed-url`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${n}`
-        },
-        body: JSON.stringify({
-          assetId: e,
-          prefix: !0,
-          // Enable prefix support for tiles
-          expiry: 900
-          // 15 minutes
-        })
-      });
-      return s.ok ? await s.json() : (console.error("[RequestInterceptor] Failed to get signed URL"), null);
-    } catch (r) {
-      return console.error("[RequestInterceptor] Error getting signed URL:", r), null;
-    }
-  }
+function I(e) {
+	let t = (typeof e == "string" ? new URL(e) : e).pathname;
+	if (E.assetPatterns.mvtTiles.test(t) || E.assetPatterns.rasterTiles.test(t)) return "tile";
+	if (E.assetPatterns.customAssets.test(t)) return "asset";
+	if (E.assetPatterns.generalAssets.test(t)) {
+		let e = t.split(".").pop()?.toLowerCase();
+		return e && [
+			"jpg",
+			"jpeg",
+			"png",
+			"gif",
+			"svg"
+		].includes(e) ? "image" : "document";
+	}
+	return "unknown";
 }
-const m = new Z();
-self.addEventListener("install", (t) => {
-  console.log("[ServiceWorker] Installing..."), self.skipWaiting();
+function L(e) {
+	let t = (typeof e == "string" ? new URL(e) : e).pathname, n = t.match(/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})/);
+	if (n) return n[1];
+	let r = t.match(/\/([0-9a-fA-F-]{20,})\//);
+	return r ? r[1] : null;
+}
+function R(e) {
+	switch (e) {
+		case "image": return E.cache.strategies.images;
+		case "tile": return E.cache.strategies.tiles;
+		case "document": return E.cache.strategies.documents;
+		default: return "network-first";
+	}
+}
+function z(e) {
+	let t = new URL(e.url), n = t.origin + t.pathname;
+	return new Request(n, {
+		method: e.method,
+		headers: {
+			Accept: e.headers.get("Accept") || "*/*",
+			"Content-Type": e.headers.get("Content-Type") || ""
+		}
+	});
+}
+//#endregion
+//#region src/token-provider.ts
+var B = 5e3;
+B - 2e3;
+var V = new class {
+	constructor() {
+		this.memoryCache = null, this.dbPromise = null, this.dbName = "", this.inFlightAcquisition = null, this.inFlightRefresh = null, this.lastAcquisitionFailureAt = 0;
+	}
+	db() {
+		let e = P();
+		if (this.dbPromise && this.dbName === e) return this.dbPromise;
+		this.dbPromise?.then((e) => e.close(), () => {}), this.dbName = e;
+		let t = () => {
+			this.dbPromise === n && (this.dbPromise = null);
+		}, n = g(e, 1, {
+			upgrade(e) {
+				e.objectStoreNames.contains("tokens") || e.createObjectStore("tokens");
+			},
+			blocking: (e, n, r) => {
+				t(), r.target.close();
+			},
+			terminated: t
+		}).catch((e) => {
+			throw t(), e;
+		});
+		return this.dbPromise = n, n;
+	}
+	async getToken() {
+		if (k("[TokenManager] Getting token..."), this.memoryCache && !this.isTokenExpired(this.memoryCache)) return k("[TokenManager] Token found in memory cache"), this.memoryCache.token;
+		try {
+			let e = await (await this.db()).get("tokens", "current");
+			if (e && !this.isTokenExpired(e)) return k("[TokenManager] Token found in IndexedDB"), this.memoryCache = e, e.token;
+		} catch (e) {
+			j("[TokenManager] Error accessing IndexedDB:", e);
+		}
+		return k("[TokenManager] Requesting fresh token from main thread"), await this.requestFreshToken();
+	}
+	async setToken(e) {
+		let t = {
+			token: e.access_token,
+			expiry: e.expires_at,
+			refreshToken: e.refresh_token
+		};
+		this.memoryCache = t, this.lastAcquisitionFailureAt = 0;
+		try {
+			await (await this.db()).put("tokens", t, "current"), k("[TokenManager] Token stored successfully");
+		} catch (e) {
+			j("[TokenManager] Error storing token:", e);
+		}
+	}
+	refreshToken() {
+		return this.inFlightRefresh ??= this.askForRefresh().finally(() => {
+			this.inFlightRefresh = null;
+		}), this.inFlightRefresh;
+	}
+	async askForRefresh() {
+		k("[TokenManager] Refreshing token...");
+		let e;
+		try {
+			e = (this.memoryCache ?? await (await this.db()).get("tokens", "current"))?.refreshToken;
+		} catch (e) {
+			j("[TokenManager] Error reading the refresh token:", e);
+		}
+		return this.askClients({
+			type: "REFRESH_TOKEN",
+			refreshToken: e
+		}, "TOKEN_REFRESHED");
+	}
+	async clearToken() {
+		this.memoryCache = null;
+		try {
+			await (await this.db()).delete("tokens", "current"), k("[TokenManager] Tokens cleared");
+		} catch (e) {
+			j("[TokenManager] Error clearing tokens:", e);
+		}
+	}
+	isTokenExpired(e) {
+		return !e || Date.now() >= e.expiry;
+	}
+	async requestFreshToken() {
+		return Date.now() - this.lastAcquisitionFailureAt < 15e3 ? (k("[TokenManager] Skipping token request during backoff window"), null) : (this.inFlightAcquisition ??= this.askClients({ type: "REQUEST_TOKEN" }, "TOKEN_PROVIDED").then((e) => (e || (this.lastAcquisitionFailureAt = Date.now()), e)).finally(() => {
+			this.inFlightAcquisition = null;
+		}), this.inFlightAcquisition);
+	}
+	async askClients(e, t) {
+		try {
+			let n = await self.clients.matchAll({ type: "window" });
+			if (n.length === 0) return k("[TokenManager] No clients available"), null;
+			let r = await new Promise((r) => {
+				let i = n.length, a = [], o = (e) => {
+					clearTimeout(s), a.forEach((e) => e.port1.close()), r(e);
+				}, s = setTimeout(() => {
+					k("[TokenManager] Token request timeout"), o(null);
+				}, B);
+				for (let r of n) {
+					let n = new MessageChannel();
+					a.push(n), n.port1.onmessage = (e) => {
+						e.data?.type === t && e.data.token ? o(e.data.token) : --i === 0 && o(null);
+					}, r.postMessage(e, [n.port2]);
+				}
+			});
+			return r ? (await this.setToken(r), r.access_token) : null;
+		} catch (e) {
+			return j("[TokenManager] Error requesting token from clients:", e), null;
+		}
+	}
+}(), H = new class {
+	shouldIntercept(e) {
+		let t = new URL(e.url);
+		return !F(t) || e.method !== "GET" ? !1 : I(t) !== "unknown";
+	}
+	addAuthentication(e, t) {
+		let n = new Headers(e.headers);
+		return n.set("Authorization", `Bearer ${t}`), k("[RequestInterceptor] Adding Authorization header:", `Bearer ${t.substring(0, 20)}...`), new Request(e.url, {
+			method: e.method,
+			headers: n,
+			body: e.body,
+			mode: "cors",
+			credentials: "include",
+			cache: e.cache,
+			redirect: e.redirect,
+			referrer: e.referrer,
+			referrerPolicy: e.referrerPolicy,
+			integrity: e.integrity
+		});
+	}
+	async handleAuthError(e) {
+		k("[RequestInterceptor] Handling auth error, attempting token refresh...");
+		let t = await V.refreshToken();
+		if (!t) return k("[RequestInterceptor] Token refresh failed"), new Response("Authentication failed", {
+			status: 401,
+			statusText: "Unauthorized",
+			headers: { "Content-Type": "text/plain" }
+		});
+		k("[RequestInterceptor] Retrying request with refreshed token");
+		let n = this.addAuthentication(e, t);
+		try {
+			let e = await fetch(n);
+			return e.status === 401 || e.status === 403 ? (await V.clearToken(), new Response("Authentication failed after refresh", {
+				status: 401,
+				statusText: "Unauthorized"
+			})) : e;
+		} catch (e) {
+			return j("[RequestInterceptor] Error retrying request:", e), new Response("Network error", {
+				status: 503,
+				statusText: "Service Unavailable"
+			});
+		}
+	}
+	async processRequest(e) {
+		let t = new URL(e.url), n = I(t), r = L(t);
+		k(`[RequestInterceptor] Processing ${n} request:`, {
+			url: t.pathname,
+			assetId: r,
+			assetType: n
+		});
+		let i = await V.getToken();
+		if (!i) return k("[RequestInterceptor] No token available"), fetch(e);
+		let a = this.addAuthentication(e, i);
+		try {
+			let t = await fetch(a);
+			return t.status === 401 || t.status === 403 ? await this.handleAuthError(e) : (t.ok, t);
+		} catch (t) {
+			j("[RequestInterceptor] Network error:", t);
+			let n = await (await caches.open(M())).match(e);
+			if (n) return k("[RequestInterceptor] Returning cached response"), n;
+			throw t;
+		}
+	}
+	async processTileRequest(e) {
+		let t = new URL(e.url), n = L(t);
+		if (!n) return fetch(e);
+		k("[RequestInterceptor] Processing tile request:", {
+			url: t.pathname,
+			assetId: n
+		});
+		let r = await V.getToken();
+		if (!r) return k("[RequestInterceptor] No token for tile request"), fetch(e);
+		let i = await this.getSignedUrl(n, r);
+		if (i?.url) {
+			let t = new Request(i.url, {
+				method: e.method,
+				headers: e.headers,
+				mode: "cors",
+				credentials: "omit"
+			});
+			return fetch(t);
+		}
+		return this.processRequest(e);
+	}
+	async getSignedUrl(e, t) {
+		try {
+			let { CONFIG: n } = await Promise.resolve().then(() => ae), r = n.api.proxyEndpoint;
+			if (!r) return j("[RequestInterceptor] Proxy endpoint not configured"), null;
+			let i = await fetch(`${r}/api/signed-url`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${t}`
+				},
+				body: JSON.stringify({
+					assetId: e,
+					prefix: !0,
+					expiry: 900
+				})
+			});
+			return i.ok ? await i.json() : (j("[RequestInterceptor] Failed to get signed URL"), null);
+		} catch (e) {
+			return j("[RequestInterceptor] Error getting signed URL:", e), null;
+		}
+	}
+}(), U = "x-sentinel-cached-at";
+function W(e) {
+	if (!e.ok) return !1;
+	let t = e.headers.get("cache-control") ?? "";
+	return !/(?:^|,)\s*no-store\b/i.test(t);
+}
+function G(e, t = Date.now()) {
+	let n = new Headers(e.headers);
+	return n.set(U, String(t)), new Response(e.body, {
+		status: e.status,
+		statusText: e.statusText,
+		headers: n
+	});
+}
+function K(e, t, n = Date.now()) {
+	let r = Number(e.headers.get(U));
+	if (!Number.isFinite(r) || r <= 0) return !1;
+	let i = q(e) ?? t;
+	return n - r < i * 1e3;
+}
+function q(e) {
+	let t = e.headers.get("cache-control") ?? "", n = /(?:^|,)\s*max-age=(\d+)/i.exec(t);
+	return n ? Number(n[1]) : null;
+}
+//#endregion
+//#region src/strategies.ts
+async function oe(e) {
+	let t = new URL(e.url), n = I(t), r = R(n);
+	switch (k(`[ServiceWorker] Handling ${n} with ${r} strategy:`, t.pathname), r) {
+		case "cache-first": return se(e);
+		case "network-first": return ce(e);
+		case "cache-only": return le(e);
+		default: return ue(e);
+	}
+}
+async function se(e) {
+	let t = await caches.open(M()), n = z(e), r = await t.match(n);
+	if (r && K(r, E.cache.maxAge)) return k("[ServiceWorker] Cache hit (fresh):", e.url), r;
+	try {
+		let r = await H.processRequest(e);
+		return r.ok && await J(t, n, r), r;
+	} catch (t) {
+		return r ? (k("[ServiceWorker] Network failed, serving stale cache:", e.url), r) : (j("[ServiceWorker] Network error:", t), new Response("Network error", {
+			status: 503,
+			statusText: "Service Unavailable"
+		}));
+	}
+}
+async function ce(e) {
+	let t = await caches.open(M()), n = z(e);
+	try {
+		let r = await H.processRequest(e);
+		return r.ok && await J(t, n, r), r;
+	} catch (e) {
+		j("[ServiceWorker] Network error, trying cache:", e);
+		let r = await t.match(n);
+		return r ? (k("[ServiceWorker] Returning cached response"), r) : new Response("Network error", {
+			status: 503,
+			statusText: "Service Unavailable"
+		});
+	}
+}
+async function le(e) {
+	let t = await caches.open(M()), n = z(e);
+	return await t.match(n) || new Response("Not in cache", {
+		status: 404,
+		statusText: "Not Found"
+	});
+}
+async function ue(e) {
+	try {
+		return await H.processRequest(e);
+	} catch (e) {
+		return j("[ServiceWorker] Network error:", e), new Response("Network error", {
+			status: 503,
+			statusText: "Service Unavailable"
+		});
+	}
+}
+async function J(e, t, n) {
+	W(n) && await e.put(t, G(n.clone()));
+}
+//#endregion
+//#region src/runtime-config.ts
+var Y = "sentinel", X = [
+	"customAssets",
+	"mvtTiles",
+	"rasterTiles",
+	"generalAssets"
+], de = [
+	"images",
+	"tiles",
+	"documents"
+], fe = [
+	"cache-first",
+	"network-first",
+	"network-only",
+	"cache-only"
+];
+function pe(e) {
+	try {
+		let t = new URLSearchParams(e).get(Y);
+		return t ? Z(JSON.parse(he(t))) : null;
+	} catch {
+		return null;
+	}
+}
+function me(e) {
+	if (!Q(e)) return null;
+	let t = Q(e.assetPatterns) ? e.assetPatterns : {}, n = {};
+	for (let e of X) {
+		let r = t[e];
+		r !== void 0 && (n[e] = r instanceof RegExp ? [r.source, r.flags] : r);
+	}
+	let r = Q(e.tokenConfig) ? e.tokenConfig : {}, i = Q(e.api) ? e.api : {};
+	return Z({
+		v: 1,
+		ns: e.namespace,
+		d: e.protectedDomains,
+		p: n,
+		x: i.proxyEndpoint,
+		t: { rt: r.refreshThreshold },
+		c: e.cacheStrategies,
+		dbg: e.debug === !0 ? 1 : void 0
+	});
+}
+function Z(e) {
+	if (!Q(e) || e.v !== 1) return null;
+	let { ns: t, d: n, p: r, x: i, t: a, c: o, dbg: s } = e;
+	if (typeof t != "string" || t === "" || typeof i != "string" || !Array.isArray(n) || !n.every((e) => typeof e == "string") || !Q(r)) return null;
+	let c = {};
+	for (let e of X) {
+		let t = r[e];
+		if (t !== void 0) {
+			if (!Array.isArray(t) || typeof t[0] != "string" || typeof t[1] != "string") return null;
+			c[e] = new RegExp(t[0], t[1]);
+		}
+	}
+	let l = {};
+	Q(a) && Number.isFinite(a.rt) && (l.refreshThreshold = a.rt);
+	let u = {};
+	if (Q(o)) for (let e of de) {
+		let t = o[e];
+		fe.includes(t) && (u[e] = t);
+	}
+	return {
+		namespace: t,
+		protectedDomains: n,
+		assetPatterns: c,
+		proxyEndpoint: i,
+		token: l,
+		cacheStrategies: u,
+		debug: s === 1
+	};
+}
+function Q(e) {
+	return typeof e == "object" && !!e && !Array.isArray(e);
+}
+function he(e) {
+	let t = atob(e.replace(/-/g, "+").replace(/_/g, "/"));
+	return new TextDecoder("utf-8", { fatal: !0 }).decode(Uint8Array.from(t, (e) => e.charCodeAt(0)));
+}
+//#endregion
+//#region src/sw.ts
+var $ = pe(self.location.search);
+!$ && new URLSearchParams(self.location.search).has("sentinel") && console.warn(`[ServiceWorker] The "${Y}" config in the script URL is unreadable; protected requests will not be authenticated`), D($), self.addEventListener("install", (e) => {
+	k("[ServiceWorker] Installing..."), self.skipWaiting();
+}), self.addEventListener("activate", (e) => {
+	k("[ServiceWorker] Activating..."), e.waitUntil((async () => {
+		let e = await caches.keys();
+		await Promise.all(e.filter(N).map((e) => caches.delete(e))), await self.clients.claim(), k("[ServiceWorker] Active and controlling all clients");
+	})());
+}), self.addEventListener("fetch", (e) => {
+	let t = e.request;
+	if (t.method !== "GET") {
+		e.respondWith(fetch(t));
+		return;
+	}
+	if (!H.shouldIntercept(t)) {
+		e.respondWith(fetch(t));
+		return;
+	}
+	e.respondWith(oe(t));
+}), self.addEventListener("message", (e) => {
+	e.waitUntil(ge(e));
 });
-self.addEventListener("activate", (t) => {
-  console.log("[ServiceWorker] Activating..."), t.waitUntil(
-    (async () => {
-      const e = g(), n = await caches.keys();
-      await Promise.all(
-        n.filter((r) => r !== e).map((r) => caches.delete(r))
-      ), await self.clients.claim(), console.log("[ServiceWorker] Active and controlling all clients");
-    })()
-  );
-});
-self.addEventListener("fetch", (t) => {
-  const e = t.request;
-  if (e.method !== "GET") {
-    t.respondWith(fetch(e));
-    return;
-  }
-  if (!m.shouldIntercept(e)) {
-    t.respondWith(fetch(e));
-    return;
-  }
-  t.respondWith(ee(e));
-});
-async function ee(t) {
-  const e = new URL(t.url), n = y(e), r = O(n);
-  switch (console.log(`[ServiceWorker] Handling ${n} with ${r} strategy:`, e.pathname), r) {
-    case "cache-first":
-      return te(t);
-    case "network-first":
-      return ne(t);
-    case "cache-only":
-      return re(t);
-    case "network-only":
-    default:
-      return oe(t);
-  }
+async function ge(e) {
+	let t = e.data;
+	switch (k("[ServiceWorker] Received message:", t.type), t.type) {
+		case "CONFIG": {
+			if ($) {
+				A("[ServiceWorker] Ignoring CONFIG message: config travels in the script URL");
+				break;
+			}
+			let n = me(t.payload);
+			n ? D(n) : A("[ServiceWorker] Ignoring unreadable CONFIG message"), e.ports[0]?.postMessage({ success: !!n });
+			break;
+		}
+		case "UPDATE_TOKEN":
+			t.payload?.token && (await V.setToken(t.payload.token), e.ports[0]?.postMessage({ success: !0 }));
+			break;
+		case "REQUEST_TOKEN": break;
+		case "CLEAR_CACHE":
+			await _e(), e.ports[0]?.postMessage({ success: !0 });
+			break;
+		case "GET_STATUS":
+			let n = await ve();
+			e.ports[0]?.postMessage(n);
+			break;
+		case "CLAIM_CLIENTS":
+			await self.clients.claim(), e.ports[0]?.postMessage({ success: !0 }), console.log("[ServiceWorker] Claimed clients via explicit message");
+			break;
+		default: A("[ServiceWorker] Unknown message type:", t.type);
+	}
 }
-async function te(t) {
-  const e = await caches.open(g()), n = k(t), r = await e.match(n);
-  if (r)
-    return console.log("[ServiceWorker] Cache hit:", t.url), se(t, e), r;
-  console.log("[ServiceWorker] Cache miss, fetching:", t.url);
-  try {
-    const o = await m.processRequest(t);
-    if (o.ok) {
-      const s = o.clone();
-      e.put(n, s);
-    }
-    return o;
-  } catch (o) {
-    return console.error("[ServiceWorker] Network error:", o), new Response("Network error", {
-      status: 503,
-      statusText: "Service Unavailable"
-    });
-  }
+async function _e() {
+	let e = await caches.keys();
+	await Promise.all(e.map((e) => caches.delete(e))), await V.clearToken(), k("[ServiceWorker] All caches cleared");
 }
-async function ne(t) {
-  const e = await caches.open(g()), n = k(t);
-  try {
-    const r = await m.processRequest(t);
-    if (r.ok) {
-      const o = r.clone();
-      e.put(n, o);
-    }
-    return r;
-  } catch (r) {
-    console.error("[ServiceWorker] Network error, trying cache:", r);
-    const o = await e.match(n);
-    return o ? (console.log("[ServiceWorker] Returning cached response"), o) : new Response("Network error", {
-      status: 503,
-      statusText: "Service Unavailable"
-    });
-  }
+async function ve() {
+	return {
+		version: "1.0.0",
+		caches: await caches.keys(),
+		cachedRequests: (await (await caches.open(M())).keys()).length,
+		hasToken: !!await V.getToken()
+	};
 }
-async function re(t) {
-  const e = await caches.open(g()), n = k(t), r = await e.match(n);
-  return r || new Response("Not in cache", {
-    status: 404,
-    statusText: "Not Found"
-  });
-}
-async function oe(t) {
-  try {
-    return await m.processRequest(t);
-  } catch (e) {
-    return console.error("[ServiceWorker] Network error:", e), new Response("Network error", {
-      status: 503,
-      statusText: "Service Unavailable"
-    });
-  }
-}
-async function se(t, e) {
-  try {
-    const n = await m.processRequest(t);
-    if (n.ok) {
-      const r = k(t);
-      await e.put(r, n), console.log("[ServiceWorker] Cache refreshed:", t.url);
-    }
-  } catch (n) {
-    console.debug("[ServiceWorker] Background refresh failed:", n);
-  }
-}
-self.addEventListener("message", async (t) => {
-  var n, r, o, s, a;
-  const e = t.data;
-  switch (console.log("[ServiceWorker] Received message:", e.type), e.type) {
-    case "CONFIG":
-      e.payload && (C(e.payload), (n = t.ports[0]) == null || n.postMessage({ success: !0 }));
-      break;
-    case "UPDATE_TOKEN":
-      (r = e.payload) != null && r.token && (await d.setToken(e.payload.token), (o = t.ports[0]) == null || o.postMessage({ success: !0 }));
-      break;
-    case "REQUEST_TOKEN":
-      break;
-    case "CLEAR_CACHE":
-      await ae(), (s = t.ports[0]) == null || s.postMessage({ success: !0 });
-      break;
-    case "GET_STATUS":
-      const i = await ce();
-      (a = t.ports[0]) == null || a.postMessage(i);
-      break;
-    case "CLAIM_CLIENTS":
-      await self.clients.claim(), console.log("[ServiceWorker] Claimed all clients"), (t.ports[0]) == null || t.ports[0].postMessage({ success: !0 });
-      break;
-    default:
-      console.warn("[ServiceWorker] Unknown message type:", e.type);
-  }
-});
-async function ae() {
-  const t = await caches.keys();
-  await Promise.all(t.map((e) => caches.delete(e))), await d.clearToken(), console.log("[ServiceWorker] All caches cleared");
-}
-async function ce() {
-  const t = await caches.keys(), n = await (await caches.open(g())).keys();
-  return {
-    version: "1.0.0",
-    caches: t,
-    cachedRequests: n.length,
-    hasToken: !!await d.getToken()
-  };
-}
-console.log("[ServiceWorker] Script loaded, waiting for events...");
+k("[ServiceWorker] Script loaded, waiting for events...");
+//#endregion
+
 //# sourceMappingURL=sw.js.map

@@ -449,6 +449,7 @@ No selectable items: No selectable items
 Font family: Font family
 Font size: Font size
 Field set: Field set
+'Disabled: Opacity adjustments are not available when Google Maps tiles are present, to comply with Google Maps Map Tiles API Policies.': 'Disabled: Opacity adjustments are not available when Google Maps tiles are present, to comply with Google Maps Map Tiles API Policies.'
 Basic: Basic
 Template: Template
 template: template
@@ -499,7 +500,7 @@ No Title Project: No Title Project
 No Description...: No Description...
 (Your personal workspace): (Your personal workspace)
 Add a team member: Add a team member
-Input an email address or a user name: Input an email address or a user name
+Input the email address of the user: Input the email address of the user
 Delete this workspace: Delete this workspace
 Once you delete a workspace, there is no going back. Please be certain.: Once you delete a workspace, there is no going back. Please be certain.
 Delete workspace: Delete workspace

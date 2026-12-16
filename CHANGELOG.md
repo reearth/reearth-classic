@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.21.12 - 2026-12-16
+
+### Web
+
+#### Miscellaneous Tasks
+
+- Bump version from 0.21.11 to 0.21.12 ([#230](https://github.com/reearth/reearth-classic/pull/230)) [`ebd69a`](https://github.com/reearth/reearth-classic/commit/ebd69a)
+
+### Server
+
+#### 🚀 Features
+
+- Seed default policies via migration ([#229](https://github.com/reearth/reearth-classic/pull/229)) [`1443c8`](https://github.com/reearth/reearth-classic/commit/1443c8)
+
+#### Miscellaneous Tasks
+
+- Bump klauspost&#x2F;compress to v1.20.2 ([#228](https://github.com/reearth/reearth-classic/pull/228)) [`c43789`](https://github.com/reearth/reearth-classic/commit/c43789)
+
+### Misc
+
+
+###
+
 ## 0.21.11 - 2026-11-25
 
 ### Web
